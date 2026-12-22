@@ -1,28 +1,28 @@
 {
   "expo": {
-    "name": "Kharcha",
-    "slug": "kharcha",
-    "scheme": "kharcha",
+    "name": "Smart Wallet",
+    "slug": "smart-wallet",
+    "scheme": "smartwallet",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/icon.png",
     "userInterfaceStyle": "light",
     "ios": {
       "supportsTablet": true,
-      "bundleIdentifier": "com.misrarai.kharcha",
+      "bundleIdentifier": "com.misrarai.smartwallet",
       "config": {
         "usesNonExemptEncryption": false
       }
     },
     "android": {
       "adaptiveIcon": {
-        "backgroundColor": "#0F766E",
+        "backgroundColor": "#2563EB",
         "foregroundImage": "./assets/android-icon-foreground.png",
         "backgroundImage": "./assets/android-icon-background.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
       },
       "predictiveBackGestureEnabled": false,
-      "package": "com.misrarai.kharcha"
+      "package": "com.misrarai.smartwallet"
     },
     "web": {
       "favicon": "./assets/favicon.png"
@@ -38,14 +38,27 @@
         {
           "image": "./assets/splash-icon.png",
           "imageWidth": 200,
-          "backgroundColor": "#0F766E",
+          "backgroundColor": "#1E3A8A",
           "resizeMode": "contain"
+        }
+      ],
+      "expo-secure-store",
+      [
+        "expo-build-properties",
+        {
+          "android": {
+            "buildArchs": [
+              "arm64-v8a"
+            ],
+            "enableMinifyInReleaseBuilds": true,
+            "enableShrinkResourcesInReleaseBuilds": true
+          }
         }
       ]
     ],
     "experiments": {
       "typedRoutes": true
     },
-    "description": "Personal offline expense tracker: salary, daily kharcha, Extra money and monthly bachat."
+    "description": "Smart Wallet: personal offline expense tracker for salary, daily spending, Extra money and monthly savings."
   }
 }

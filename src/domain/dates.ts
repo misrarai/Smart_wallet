@@ -35,3 +35,16 @@ export function formatDisplayDate(iso: ISODate): string {
   const d = fromISODate(iso);
   return `${d.getDate()} ${SHORT_MONTHS[d.getMonth()]} ${d.getFullYear()}`;
 }
+
+/** The date `days` days after (or before, if negative) the given date. */
+export function addDays(iso: ISODate, days: number): ISODate {
+  const d = fromISODate(iso);
+  d.setDate(d.getDate() + days);
+  return toISODate(d);
+}
+
+/** Number of calendar days from `from` to `to`, both included (0 if `to` is before `from`). */
+export function daysInclusive(from: ISODate, to: ISODate): number {
+  const ms = fromISODate(to).getTime() - fromISODate(from).getTime();
+  return Math.max(0, Math.round(ms / 86_400_000) + 1);
+}

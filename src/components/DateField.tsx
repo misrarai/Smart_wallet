@@ -4,6 +4,7 @@ import { Platform, Pressable, StyleSheet, Text, View } from 'react-native';
 import { formatDisplayDate, fromISODate, toISODate } from '../domain/dates';
 import type { ISODate } from '../domain/types';
 import { colors, radius, spacing } from '../ui/theme';
+import { Icon } from '../ui/Icon';
 
 interface Props {
   value: ISODate;
@@ -70,7 +71,7 @@ export function DateField({ value, onChange, minimumDate, maximumDate }: Props) 
   return (
     <Pressable onPress={open} style={styles.field} accessibilityRole="button">
       <Text style={styles.text}>{formatDisplayDate(value)}</Text>
-      <Text style={styles.icon}>📅</Text>
+      <Icon name="calendar-outline" size={20} color={colors.muted} />
     </Pressable>
   );
 }
@@ -88,6 +89,5 @@ const styles = StyleSheet.create({
     backgroundColor: colors.card,
   },
   text: { fontSize: 16, color: colors.text },
-  icon: { fontSize: 18 },
   iosRow: { alignItems: 'flex-start' },
 });

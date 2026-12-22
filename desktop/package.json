@@ -1,0 +1,53 @@
+{
+  "name": "smart-wallet-desktop",
+  "productName": "Smart Wallet",
+  "version": "1.0.0",
+  "description": "Smart Wallet for Windows: personal offline expense tracker.",
+  "author": "misrarai",
+  "license": "MIT",
+  "private": true,
+  "main": "main.js",
+  "scripts": {
+    "export-web": "cd .. && npx expo export --platform web --output-dir desktop/app --clear",
+    "start": "electron .",
+    "dist": "electron-builder --win nsis"
+  },
+  "devDependencies": {
+    "electron": "^45.8.2",
+    "electron-builder": "^26.18.0"
+  },
+  "build": {
+    "appId": "com.misrarai.smartwallet.desktop",
+    "productName": "Smart Wallet",
+    "copyright": "misrarai",
+    "directories": {
+      "output": "dist",
+      "buildResources": "build"
+    },
+    "files": [
+      "main.js",
+      "app/**/*",
+      "build/icon.png"
+    ],
+    "win": {
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ],
+      "icon": "build/icon.png"
+    },
+    "nsis": {
+      "oneClick": false,
+      "perMachine": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true,
+      "shortcutName": "Smart Wallet",
+      "artifactName": "Smart-Wallet-Setup-${version}.exe"
+    }
+  }
+}

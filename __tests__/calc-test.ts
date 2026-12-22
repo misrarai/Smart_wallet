@@ -1,4 +1,6 @@
 import {
+  rangeTotal,
+  dailyLedger,
   bachat,
   categoryTotals,
   extraBaqi,
@@ -6,6 +8,7 @@ import {
   salaryKharcha,
   summarizeMonth,
 } from '../src/domain/calc';
+import { addDays, daysInclusive } from '../src/domain/dates';
 import type { Expense, Fund, Source } from '../src/domain/types';
 
 const K = 1000; // milli-units per whole unit
@@ -117,5 +120,83 @@ describe('summarizeMonth', () => {
     const s = summarizeMonth([fund('extra', 1_000)], []);
     expect(s.hasSalary).toBe(false);
     expect(s.extraBaqi).toBe(1_000 * K);
+  });
+});
+
+describe('dailyLedger', () => {
+  const fund = (id: number, amount: number, date: string, source: 'salary' | 'extra' = 'salary') => ({
+    id, monthId: 1, source, amountMilli: amount * 1000, date, note: null,
+  });
+  const exp = (id: number, amount: number, date: string, source: 'salary' | 'extra' = 'salary') => ({
+    id, monthId: 1, source, categoryId: 1, amountMilli: amount * 1000, date, note: null,
+  });
+  const funds = [fund(1, 80_000, '2026-12-01'), fund(2, 10_000, '2026-12-10'), fund(3, 5_000, '2026-12-02', 'extra')];
+  const expenses = [
+    exp(6, 300, '2026-12-11', 'extra'),
+    exp(5, 500, '2026-12-11', 'extra'),
+    exp(4, 2_000, '2026-12-11'),
+    exp(3, 1_500, '2026-12-03'),
+    exp(2, 1_000, '2026-12-01'),
+    exp(1, 3_000, '2026-12-01'),
+  ];
+
+  it('salary: only salary kharcha, newest day first, salary left after each day', () => {
+    const days = dailyLedger(funds, expenses, 'salary');
+    expect(days.map((d) => d.date)).toEqual(['2026-12-11', '2026-12-03', '2026-12-01']);
+    expect(days.map((d) => d.spentMilli / 1000)).toEqual([2_000, 1_500, 4_000]);
+    expect(days[0].expenses.map((e) => e.id)).toEqual([4]);
+    // 80,000 − 4,000 = 76,000 → − 1,500 = 74,500 → + 10,000 salary − 2,000 = 82,500 (= Bachat)
+    expect(days.map((d) => d.leftMilli / 1000)).toEqual([82_500, 74_500, 76_000]);
+    expect(days[0].leftMilli).toBe(bachat(funds, expenses));
+  });
+
+  it('extra: only Extra kharcha, deducted from Extra money', () => {
+    const days = dailyLedger(funds, expenses, 'extra');
+    expect(days.map((d) => d.date)).toEqual(['2026-12-11']);
+    expect(days[0].expenses.map((e) => e.id)).toEqual([6, 5]);
+    expect(days[0].spentMilli).toBe(800 * 1000);
+    expect(days[0].leftMilli).toBe(extraBaqi(funds, expenses));
+    expect(days[0].leftMilli).toBe(4_200 * 1000);
+  });
+
+  it('is empty without expenses of that portion', () => {
+    expect(dailyLedger([fund(1, 100, '2026-12-01')], [exp(1, 50, '2026-12-01')], 'extra')).toEqual([]);
+  });
+});
+
+describe('rangeTotal', () => {
+  const exp = (id: number, amount: number, date: string, source: 'salary' | 'extra' = 'salary') => ({
+    id, monthId: 1, source, categoryId: 1, amountMilli: amount * 1000, date, note: null,
+  });
+  const expenses = [
+    exp(1, 1_000, '2026-12-01'),
+    exp(2, 500, '2026-12-02', 'extra'),
+    exp(3, 2_000, '2026-12-03'),
+    exp(4, 300, '2026-12-05'),
+    exp(5, 9_999, '2026-12-06'),
+  ];
+
+  it('adds up 5 days of kharcha, both ends included', () => {
+    const r = rangeTotal(expenses, '2026-12-01', '2026-12-05');
+    expect(r).toMatchObject({ days: 5, totalMilli: 3_800_000, salaryMilli: 3_300_000, extraMilli: 500_000, count: 4 });
+    expect(r.expenses.map((e) => e.id)).toEqual([1, 2, 3, 4]);
+  });
+
+  it('works for a single day and for reversed dates', () => {
+    expect(rangeTotal(expenses, '2026-12-03', '2026-12-03')).toMatchObject({ days: 1, totalMilli: 2_000_000, count: 1 });
+    expect(rangeTotal(expenses, '2026-12-06', '2026-12-05')).toMatchObject({ from: '2026-12-05', to: '2026-12-06', days: 2, count: 2 });
+  });
+
+  it('is zero when nothing was spent', () => {
+    expect(rangeTotal(expenses, '2026-12-10', '2026-12-12')).toMatchObject({ days: 3, totalMilli: 0, count: 0 });
+  });
+});
+
+describe('dates helpers', () => {
+  it('adds days across month ends and counts days inclusively', () => {
+    expect(addDays('2026-12-30', 3)).toBe('2027-01-02');
+    expect(addDays('2026-03-01', -1)).toBe('2026-02-28');
+    expect(daysInclusive('2026-12-28', '2027-01-02')).toBe(6);
+    expect(daysInclusive('2026-12-05', '2026-12-01')).toBe(0);
   });
 });

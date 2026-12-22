@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import { Pressable, StyleSheet, Text, View, type StyleProp, type ViewStyle } from 'react-native';
-import { colors, radius, spacing } from '../ui/theme';
+import { colors, radius, shadow, spacing } from '../ui/theme';
 
 interface Props {
   title?: string;
@@ -42,8 +42,7 @@ const styles = StyleSheet.create({
     borderRadius: radius.lg,
     padding: spacing.lg,
     marginBottom: spacing.md,
-    borderWidth: StyleSheet.hairlineWidth,
-    borderColor: colors.border,
+    ...shadow.card,
   },
   pressed: { opacity: 0.85 },
   header: {
@@ -52,5 +51,5 @@ const styles = StyleSheet.create({
     alignItems: 'center',
     marginBottom: spacing.sm,
   },
-  title: { fontSize: 13, fontWeight: '600', color: colors.muted, textTransform: 'uppercase', letterSpacing: 0.5 },
+  title: { fontSize: 15, fontWeight: '700', color: colors.text },
 });

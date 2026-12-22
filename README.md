@@ -1,6 +1,6 @@
-# Kharcha
+# Smart Wallet
 
-A personal, offline expense tracker for Android and iPhone. It tracks the monthly salary, daily kharcha (spending) and a separate Extra portion, and works out bachat (savings) from your entries. No account, no internet, and the data stays on the phone.
+A personal, offline expense tracker for Android and iPhone. It tracks the monthly salary, daily kharcha (spending) and a separate Extra portion, and works out bachat (savings) from your entries. A local account (name + 4-digit PIN) protects the app; there is no online account, no internet is needed, and the data stays on the phone.
 
 Built with Expo SDK 58 (React Native), TypeScript, Expo Router and SQLite.
 
@@ -13,6 +13,7 @@ Built with Expo SDK 58 (React Native), TypeScript, Expo Router and SQLite.
 - **History:** every past month with its salary, kharcha, bachat, Extra and all entries.
 - **Report:** saved amount or overspend, plus category-wise bars, for salary and Extra separately.
 - **Backup and restore:** one JSON file you can keep on Drive, WhatsApp or Files. Restore replaces everything in one step, and a broken file changes nothing.
+- **Account and lock:** register once with a name and a 4-digit PIN, then unlock with the PIN every time. Only a salted hash of the PIN is stored, in the Keychain / Android Keystore. Settings can change the PIN, lock the app or delete all data.
 - **Settings:** language (Roman Urdu / English) and categories. Currency covers 43 currencies, searchable by country. Changing it changes only the symbol; amounts are not converted.
 
 ## Develop
@@ -56,6 +57,10 @@ npx eas-cli@latest build -p android --profile preview
 
 When the build finishes, open the link on your phone, download the APK and install it. You may need to allow "Install unknown apps" for your browser.
 
+The first build asks to create the EAS project and to generate an Android keystore: answer yes to both. Keep the same keystore (EAS stores it) so later APKs install as updates over the old one, keeping the data.
+
+APK size is kept small in `app.json` (`expo-build-properties`): R8 minify, resource shrinking, and 64-bit ARM (`arm64-v8a`) only, which covers phones from about 2017 on. For an older 32-bit phone ("App not installed" / "not compatible"), build with `--profile preview-old-phones`, which adds `armeabi-v7a`.
+
 ### iPhone
 
 - During development, use **Expo Go** (`npx expo start`, then scan the QR code with the Camera app).
@@ -68,9 +73,23 @@ npx eas-cli@latest submit -p ios
 
 Then install it from **TestFlight**. EAS builds in the cloud, so no Mac is needed.
 
+## Install on Windows (desktop app)
+
+The `desktop/` folder wraps the app's web build in Electron, so it runs in its own window with no browser, server or internet.
+
+```bash
+npm run desktop        # web export + Windows installer
+```
+
+This writes `desktop/dist/Smart-Wallet-Setup-1.0.0.exe`. Run it and choose a folder; it adds Start Menu and Desktop shortcuts. Windows SmartScreen may warn because the installer is not code-signed: choose **More info → Run anyway**.
+
+Data is stored in `%APPDATA%\Smart Wallet` and survives updates (install a new build over the old one). Uninstalling keeps that folder; delete it to remove all data. Use **Backup and restore** to move data between the laptop and the phone.
+
+To try it without installing: `cd desktop && npm start` (after `npm run export-web`).
+
 ## Publish to the stores (optional)
 
-App IDs: `com.misrarai.kharcha` (Android package and iOS bundle ID). Change these in `app.json` **before** the first store upload; they can't be changed after.
+App IDs: `com.misrarai.smartwallet` (Android package and iOS bundle ID). Change these in `app.json` **before** the first store upload; they can't be changed after.
 
 **Google Play** (one-time $25 developer account):
 1. Build an AAB: `npx eas-cli@latest build -p android --profile production`.

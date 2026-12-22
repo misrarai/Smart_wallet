@@ -133,7 +133,7 @@ describe('backup and restore', () => {
     const backup = await createBackup(db, new Date(2027, 0, 5, 10, 0));
     const text = JSON.stringify(backup);
     expect(backupStats(backup)).toEqual({ months: 2, entries: 7 });
-    expect(backupFileName(new Date(2027, 0, 5))).toBe('kharcha-backup-2027-01-05.json');
+    expect(backupFileName(new Date(2027, 0, 5))).toBe('smart-wallet-backup-2027-01-05.json');
 
     // "Reinstall": a brand-new database, then restore.
     const fresh = createTestDb();

@@ -118,7 +118,7 @@ export default function NewMonthScreen() {
 
 const styles = StyleSheet.create({
   closingLabel: { fontSize: 13, color: colors.muted, fontWeight: '500' },
-  closing: { fontSize: 28, fontWeight: '700', color: colors.positive, marginTop: spacing.xs },
+  closing: { fontSize: 22, fontWeight: '700', color: colors.positive, marginTop: spacing.xs },
   explain: { color: colors.text, marginTop: spacing.md, lineHeight: 20 },
   hintBox: {
     backgroundColor: colors.primarySoft,

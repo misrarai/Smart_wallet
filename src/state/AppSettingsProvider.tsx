@@ -27,8 +27,14 @@ export function AppSettingsProvider({ children }: { children: ReactNode }) {
   }, [db]);
 
   useEffect(() => {
-    reload();
-  }, [reload]);
+    let cancelled = false;
+    getAppSettings(db).then((loaded) => {
+      if (!cancelled) setSettings(loaded);
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, [db]);
 
   const setCurrencyCode = useCallback(
     async (code: string) => {

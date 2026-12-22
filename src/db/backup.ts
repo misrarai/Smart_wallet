@@ -52,7 +52,7 @@ export async function createBackup(db: SqlDb, now: Date = new Date()): Promise<B
 }
 
 export function backupFileName(now: Date = new Date()): string {
-  return `kharcha-backup-${toISODate(now)}.json`;
+  return `smart-wallet-backup-${toISODate(now)}.json`;
 }
 
 export function backupStats(b: BackupFile): { months: number; entries: number } {

@@ -9,6 +9,7 @@ import { ExtraSummary } from '../../components/ExtraSummary';
 import { formatDisplayDate } from '../../domain/dates';
 import { useT } from '../../i18n/I18nProvider';
 import { categoryLabel } from '../../i18n/translate';
+import { categoryIcon } from '../../ui/categoryIcons';
 import { useMonthData } from '../../state/useActiveMonth';
 import { colors, spacing } from '../../ui/theme';
 
@@ -70,14 +71,14 @@ export default function HistoryMonthScreen() {
       <Card title={t('home.salaryEntries')}>
         {salaryFunds.length === 0 ? <Text style={styles.empty}>{t('home.noSalaryYet')}</Text> : null}
         {salaryFunds.map((f) => (
-          <EntryRow key={f.id} title={t('source.salary')} date={f.date} note={f.note} amountMilli={f.amountMilli} />
+          <EntryRow key={f.id} icon="wallet-outline" title={t('source.salary')} date={f.date} note={f.note} amountMilli={f.amountMilli} />
         ))}
       </Card>
 
       {extraFunds.length > 0 ? (
         <Card title={t('extra.deposits')}>
           {extraFunds.map((f) => (
-            <EntryRow key={f.id} title={t('source.extra')} date={f.date} note={f.note} amountMilli={f.amountMilli} />
+            <EntryRow key={f.id} icon="sparkles-outline" title={t('source.extra')} date={f.date} note={f.note} amountMilli={f.amountMilli} />
           ))}
         </Card>
       ) : null}
@@ -89,6 +90,7 @@ export default function HistoryMonthScreen() {
           return (
             <EntryRow
               key={e.id}
+              icon={categoryIcon(cat)}
               title={cat ? categoryLabel(t, cat) : '—'}
               date={e.date}
               note={e.note}
@@ -108,7 +110,7 @@ const styles = StyleSheet.create({
   meta: { color: colors.muted, textAlign: 'center' },
   closed: { color: colors.muted, textAlign: 'center', fontSize: 12, marginTop: 2, marginBottom: spacing.md },
   label: { fontSize: 13, color: colors.muted, fontWeight: '500' },
-  bachat: { fontSize: 30, fontWeight: '700', color: colors.positive, marginTop: spacing.xs },
+  bachat: { fontSize: 22, fontWeight: '700', color: colors.positive, marginTop: spacing.xs },
   statsRow: { flexDirection: 'row', marginTop: spacing.lg, gap: spacing.lg },
   stat: { flex: 1 },
   statValue: { fontSize: 17, fontWeight: '600', color: colors.text, marginTop: 2 },
