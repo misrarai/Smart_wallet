@@ -28,3 +28,8 @@ export function categoryLabel(t: TFunction, category: Pick<Category, 'code' | 'n
   }
   return category.name;
 }
+
+/** "1 entry" / "5 entries". */
+export function entriesLabel(t: TFunction, count: number): string {
+  return count === 1 ? t('categories.entry') : t('categories.entries', { count });
+}

@@ -1,6 +1,6 @@
 import { isValidISODate } from '../domain/dates';
-import { DomainError, type Expense, type Fund, type ISODate, type Source } from '../domain/types';
-import { createActiveMonth, getActiveMonth } from './months';
+import { DomainError, type Expense, type Fund, type ISODate, type Month, type Source } from '../domain/types';
+import { closeMonth, createActiveMonth, getActiveMonth } from './months';
 import type { SqlDb } from './types';
 
 /** Funds (Paise) and Expenses (Kharcha) of a month, with the app's rules enforced. */
@@ -165,4 +165,30 @@ export async function updateExpense(db: SqlDb, id: number, input: ExpenseInput):
 export async function deleteExpense(db: SqlDb, id: number): Promise<void> {
   await assertEditable(db, 'expenses', id);
   await db.runAsync('DELETE FROM expenses WHERE id = ?', [id]);
+}
+
+// ---------- Naya month ----------
+
+export type NewMonthSalary = Omit<FundInput, 'source'>;
+
+/**
+ * "Naya month shuru karein": in ONE transaction, closes the active month and
+ * starts a new one on the salary's date, with that salary as its first entry.
+ * Salary kharcha and Extra both start again from zero in the new month.
+ */
+export async function startNewMonth(db: SqlDb, salary: NewMonthSalary): Promise<Month> {
+  const v = validate({ ...salary, source: 'salary' });
+  let next: Month | undefined;
+  await db.withTransactionAsync(async () => {
+    const current = await getActiveMonth(db);
+    if (!current) throw new DomainError('NO_ACTIVE_MONTH');
+    if (v.date < current.startDate) throw new DomainError('DATE_BEFORE_MONTH');
+    await closeMonth(db, current.id, v.date);
+    next = await createActiveMonth(db, v.date);
+    await db.runAsync(
+      "INSERT INTO funds (month_id, source, amount_milli, date, note) VALUES (?, 'salary', ?, ?, ?)",
+      [next.id, v.amountMilli, v.date, v.note],
+    );
+  });
+  return next!;
 }

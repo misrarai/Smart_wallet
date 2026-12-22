@@ -80,6 +80,21 @@ describe('salary and kharcha rules', () => {
     await addExpense(db, { source: 'extra', categoryId: cat, amountMilli: 100 * K, date: '2026-12-22' });
   });
 
+  it('blocks switching an Extra expense to Salary when there is no salary', async () => {
+    const cat = await firstCategoryId();
+    const date = '2026-12-22';
+    await addFund(db, { source: 'extra', amountMilli: 500 * K, date });
+    const e = await addExpense(db, { source: 'extra', categoryId: cat, amountMilli: 100 * K, date });
+    await expectDomainError(
+      updateExpense(db, e.id, { source: 'salary', categoryId: cat, amountMilli: 100 * K, date }),
+      'SALARY_REQUIRED',
+    );
+    await addFund(db, { source: 'salary', amountMilli: 1_000 * K, date });
+    await updateExpense(db, e.id, { source: 'salary', categoryId: cat, amountMilli: 100 * K, date });
+    const s = summarizeMonth(await listFunds(db, e.monthId), await listExpenses(db, e.monthId));
+    expect(s).toMatchObject({ bachat: 900 * K, extraBaqi: 500 * K });
+  });
+
   it('first salary starts the month on its date', async () => {
     const f = await addFund(db, { source: 'salary', amountMilli: 80_000 * K, date: '2026-12-22', note: '  Dec  ' });
     const month = await getActiveMonth(db);

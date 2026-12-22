@@ -54,7 +54,9 @@ export type DomainErrorCode =
   | 'INVALID_AMOUNT'
   | 'CATEGORY_IN_USE'
   | 'CATEGORY_EXISTS'
-  | 'INVALID_NAME';
+  | 'INVALID_NAME'
+  | 'DATE_BEFORE_MONTH'
+  | 'INVALID_BACKUP';
 
 /** A rule violation the UI should explain to the user (via i18n key `error.<code>`). */
 export class DomainError extends Error {
